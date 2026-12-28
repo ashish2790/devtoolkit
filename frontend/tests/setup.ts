@@ -33,6 +33,7 @@ if (!("ResizeObserver" in globalThis)) {
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
+  vi.unstubAllGlobals();
   window.localStorage.clear();
   document.documentElement.setAttribute("data-theme", "light");
 });

@@ -1,0 +1,13 @@
+"use client";
+
+import type { ComponentType } from "react";
+import dynamic from "next/dynamic";
+
+/**
+ * Lazy-loaded tool implementations, keyed by registry ID. Each tool ships in its own chunk
+ * and is still server-rendered, so tool pages have meaningful HTML.
+ * Adding a tool = registry metadata + one entry here (+ its ID in implemented.ts).
+ */
+export const TOOL_IMPLEMENTATIONS: Readonly<Record<string, ComponentType>> = {
+  "json-formatter": dynamic(() => import("./json/json-formatter-tool")),
+};

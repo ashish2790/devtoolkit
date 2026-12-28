@@ -5,6 +5,7 @@ import {
   TOOL_CATEGORY_IDS,
   getActiveCategories,
   getFeaturedTools,
+  getRelatedTools,
   getToolBySlug,
   resolveToolIds,
   toolHref,
@@ -85,6 +86,20 @@ describe("tool registry", () => {
     for (const tool of TOOLS) {
       expect(toolHref(tool)).toBe(`/tools/${tool.slug}`);
       expect(getToolBySlug(tool.slug)).toBe(tool);
+    }
+  });
+
+  it("suggests related tools from the same category first, never the tool itself", () => {
+    for (const tool of TOOLS) {
+      const related = getRelatedTools(tool);
+      expect(related.length).toBeGreaterThan(0);
+      expect(related.length).toBeLessThanOrEqual(4);
+      expect(related.map((t) => t.id)).not.toContain(tool.id);
+      expect(duplicates(related.map((t) => t.id))).toEqual([]);
+      const firstOther = related.findIndex((t) => t.category !== tool.category);
+      if (firstOther !== -1) {
+        expect(related.slice(firstOther).every((t) => t.category !== tool.category)).toBe(true);
+      }
     }
   });
 

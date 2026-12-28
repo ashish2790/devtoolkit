@@ -39,6 +39,16 @@ export function getActiveCategories(): { category: ToolCategory; count: number }
   })).filter((c) => c.count > 0);
 }
 
+/**
+ * Same-category tools first, then featured tools, excluding the tool itself.
+ * Task 8 can replace this with curated related tools per entry.
+ */
+export function getRelatedTools(tool: ToolMeta, limit = 4): ToolMeta[] {
+  const sameCategory = TOOLS.filter((t) => t.category === tool.category && t.id !== tool.id);
+  const featured = TOOLS.filter((t) => t.featured && t.category !== tool.category && t.id !== tool.id);
+  return [...sameCategory, ...featured].slice(0, limit);
+}
+
 /** Resolves stored IDs to tools, dropping any that no longer exist. */
 export function resolveToolIds(ids: readonly string[]): ToolMeta[] {
   return ids.map((id) => toolsById.get(id)).filter((t): t is ToolMeta => t !== undefined);

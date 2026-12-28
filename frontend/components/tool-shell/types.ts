@@ -1,0 +1,9 @@
+export type ToolResult =
+  | { ok: true; output: string; /** Short success message, announced politely. */ message?: string }
+  | { ok: false; /** Actionable message shown to the user. */ error: string };
+
+export type ToolExample = {
+  id: string;
+  label: string;
+  input: string;
+};
