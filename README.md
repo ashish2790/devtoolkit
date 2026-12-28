@@ -47,13 +47,14 @@ Ask Kiro to implement one task at a time. Do not ask it to generate the entire p
 - Premium features can be feature-flagged until payment and legal setup are complete.
 
 ## Local setup
-Prerequisites: Node.js 22 LTS (or 20.9+), JDK 21, Git. The approved stack is in `TECH_STACK.md`.
+Prerequisites: Node.js 24.15+ (required by Vitest 5), JDK 21, Git. The approved stack is in `TECH_STACK.md`.
 
 Frontend (Next.js, http://localhost:3000):
 ```bash
 cd frontend
 npm install
-npm run dev        # also: npm run lint, npm run typecheck, npm run build
+npm run dev        # also: npm run lint, npm run typecheck, npm test, npm run build
+                   # component gallery (dev only): http://localhost:3000/design-system
 ```
 
 Backend (Spring Boot 3.5, http://localhost:8080):
@@ -65,7 +66,7 @@ cd backend
 
 Configuration: copy `.env.example` (backend) and `frontend/.env.example` to `.env` files, which git ignores. Only `NEXT_PUBLIC_*` values reach the browser, so never put secrets there.
 
-CI: `.github/workflows/ci.yml` runs frontend lint, typecheck and build, backend `mvnw verify`, and a gitleaks secret scan.
+CI: `.github/workflows/ci.yml` runs frontend lint, typecheck, tests and build, backend `mvnw verify`, and a gitleaks secret scan.
 
 ## Definition of done
 A feature is not complete until its acceptance criteria, tests, responsive states, accessibility checks, error states and security requirements are satisfied.
