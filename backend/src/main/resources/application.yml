@@ -1,0 +1,22 @@
+spring:
+  application:
+    name: devtoolkit-backend
+  autoconfigure:
+    # No default in-memory user with a generated password; real auth arrives in Task 9.
+    exclude: org.springframework.boot.autoconfigure.security.servlet.UserDetailsServiceAutoConfiguration
+
+server:
+  port: ${SERVER_PORT:8080}
+  error:
+    include-message: never
+    include-stacktrace: never
+    include-binding-errors: never
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
