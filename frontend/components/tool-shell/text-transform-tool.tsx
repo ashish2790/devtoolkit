@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { RotateCcw } from "lucide-react";
+import { ArrowLeftRight, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -24,18 +24,43 @@ export const DEFAULT_MAX_INPUT_LENGTH = 1_000_000;
 /** Ask before clearing more than this many characters. */
 export const RESET_CONFIRM_THRESHOLD = 500;
 
+/** A value, or a function of the current options (e.g. labels that follow a direction toggle). */
+type ByOptions<O, T> = T | ((options: O) => T);
+
+function resolveByOptions<O, T>(value: ByOptions<O, T>, options: O): T {
+  return typeof value === "function" ? (value as (o: O) => T)(options) : value;
+}
+
+/**
+ * Renders tool-specific options. A component (rather than calling renderOptions inline)
+ * keeps onChange an event-handler prop, so the shell's refs are only touched in handlers.
+ */
+function ToolOptionsSlot<O>({
+  render,
+  options,
+  onChange,
+}: {
+  render: (options: O, setOptions: (next: O) => void) => React.ReactNode;
+  options: O;
+  onChange: (next: O) => void;
+}) {
+  return <>{render(options, onChange)}</>;
+}
+
 export type TextTransformToolProps<O> = {
-  inputLabel: string;
-  outputLabel: string;
+  inputLabel: ByOptions<O, string>;
+  outputLabel: ByOptions<O, string>;
   /** Primary action, e.g. "Format". */
   actionLabel: string;
-  inputPlaceholder?: string;
+  inputPlaceholder?: ByOptions<O, string>;
   examples?: readonly ToolExample[];
   defaultOptions: O;
   renderOptions?: (options: O, setOptions: (next: O) => void) => React.ReactNode;
   /** Runs locally. Return a Promise only for genuinely asynchronous work. */
   transform: (input: string, options: O) => ToolResult | Promise<ToolResult>;
-  download?: { filename: string; mimeType: string };
+  download?: ByOptions<O, { filename: string; mimeType: string } | undefined>;
+  /** Two-way converters: moves output into input and flips the options. */
+  swap?: (options: O) => O;
   maxInputLength?: number;
 };
 
@@ -52,7 +77,8 @@ export function TextTransformTool<O>({
   defaultOptions,
   renderOptions,
   transform,
-  download,
+  download: downloadProp,
+  swap,
   maxInputLength = DEFAULT_MAX_INPUT_LENGTH,
 }: TextTransformToolProps<O>) {
   const outputId = React.useId();
@@ -68,6 +94,8 @@ export function TextTransformTool<O>({
   const [status, setStatus] = React.useState("");
   const [running, setRunning] = React.useState(false);
   const [confirmOpen, setConfirmOpen] = React.useState(false);
+
+  const download = resolveByOptions(downloadProp, options);
 
   async function run(value: string = input, opts: O = options) {
     const id = ++runId.current;
@@ -118,6 +146,14 @@ export function TextTransformTool<O>({
   function updateOptions(next: O) {
     setOptions(next);
     if (output || error) void run(input, next);
+  }
+
+  function swapDirection() {
+    if (!swap || !output) return;
+    const next = swap(options);
+    setInput(output);
+    setOptions(next);
+    void run(output, next);
   }
 
   function clear() {
@@ -175,7 +211,14 @@ export function TextTransformTool<O>({
             </select>
           </>
         )}
-        {renderOptions?.(options, updateOptions)}
+        {renderOptions && (
+          <ToolOptionsSlot render={renderOptions} options={options} onChange={updateOptions} />
+        )}
+        {swap && (
+          <Button variant="outline" size="sm" onClick={swapDirection} disabled={!output}>
+            <ArrowLeftRight aria-hidden="true" /> Swap
+          </Button>
+        )}
         <Button
           variant="ghost"
           size="sm"
@@ -189,7 +232,7 @@ export function TextTransformTool<O>({
 
       <div className="grid gap-4 lg:grid-cols-2">
         <Field
-          label={inputLabel}
+          label={resolveByOptions(inputLabel, options)}
           description="Press Ctrl+Enter to run."
           error={error}
           className="content-start"
@@ -205,7 +248,7 @@ export function TextTransformTool<O>({
                   void run();
                 }
               }}
-              placeholder={inputPlaceholder}
+              placeholder={inputPlaceholder && resolveByOptions(inputPlaceholder, options)}
               spellCheck={false}
               autoComplete="off"
               autoCapitalize="off"
@@ -217,7 +260,7 @@ export function TextTransformTool<O>({
 
         <div className="grid content-start gap-2">
           <div className="flex min-h-5 flex-wrap items-center justify-between gap-2">
-            <Label htmlFor={outputId}>{outputLabel}</Label>
+            <Label htmlFor={outputId}>{resolveByOptions(outputLabel, options)}</Label>
             <div className="flex gap-2">
               <CopyButton value={output} />
               {download && (

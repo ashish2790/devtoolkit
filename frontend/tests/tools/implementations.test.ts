@@ -14,12 +14,7 @@ describe("tool implementations", () => {
 
   it("track the tools still to build (Task 5 must empty this list)", () => {
     expect(TOOLS.filter((t) => !isImplemented(t.id)).map((t) => t.id)).toEqual([
-      "json-validator",
-      "json-minifier",
-      "json-to-csv",
-      "csv-to-json",
       "xml-formatter",
-      "yaml-json",
       "base64",
       "url-encoder",
       "jwt-inspector",

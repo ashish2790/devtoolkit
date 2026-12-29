@@ -1,4 +1,5 @@
 import type { ToolResult } from "@/components/tool-shell/types";
+import { byteLength, formatBytes } from "@/lib/format";
 
 export const MAX_JSON_DEPTH = 500;
 
@@ -39,6 +40,27 @@ export function describeJsonError(error: unknown, input: string): string {
   return location
     ? `Invalid JSON at line ${location.line}, column ${location.column}: ${detail}`
     : `Invalid JSON: ${detail}`;
+}
+
+/** Nesting depth of a parsed value: 0 for primitives, 1 for a flat object or array. */
+export function getJsonDepth(value: unknown): number {
+  return measureDepth(value, Number.MAX_SAFE_INTEGER);
+}
+
+export const UNSAFE_INTEGER_WARNING =
+  "Warning: some integers are larger than 2^53 and lost precision. Keep large IDs as strings.";
+
+/**
+ * JSON numbers become JavaScript doubles, so integers beyond 2^53 silently change.
+ * Detects integer literals outside strings that cannot round-trip.
+ */
+export function hasUnsafeIntegers(input: string): boolean {
+  const withoutStrings = input.replace(/"(?:[^"\\]|\\.)*"/g, '""');
+  for (const match of withoutStrings.matchAll(/-?\d+(\.\d+)?([eE][+-]?\d+)?/g)) {
+    if (match[1] || match[2]) continue; // fractions and exponents are not integer IDs
+    if (!Number.isSafeInteger(Number(match[0]))) return true;
+  }
+  return false;
 }
 
 function measureDepth(root: unknown, limit: number): number {
@@ -90,5 +112,36 @@ export function formatJson(input: string, { indent, sortKeys }: JsonFormatOption
   const value = sortKeys ? sortKeysDeep(parsed.value) : parsed.value;
   const output = JSON.stringify(value, null, indent === "tab" ? "\t" : Number(indent));
   const lines = output.split("\n").length;
-  return { ok: true, output, message: `Formatted ${lines.toLocaleString("en-US")} ${lines === 1 ? "line" : "lines"}.` };
+  const message = `Formatted ${lines.toLocaleString("en-US")} ${lines === 1 ? "line" : "lines"}.`;
+  return { ok: true, output, message: withPrecisionWarning(message, input) };
+}
+
+export function withPrecisionWarning(message: string, input: string): string {
+  return hasUnsafeIntegers(input) ? `${message} ${UNSAFE_INTEGER_WARNING}` : message;
+}
+
+export function validateJson(input: string): ToolResult {
+  const parsed = parseJson(input);
+  if (!parsed.ok) return parsed;
+  const value = parsed.value;
+  const type = Array.isArray(value) ? "array" : value === null ? "null" : typeof value;
+
+  const lines = ["Valid JSON", `Top-level type: ${type}`];
+  if (Array.isArray(value)) lines.push(`Items: ${value.length.toLocaleString("en-US")}`);
+  else if (type === "object") lines.push(`Keys: ${Object.keys(value as object).length.toLocaleString("en-US")}`);
+  lines.push(`Nesting depth: ${getJsonDepth(value)}`, `Size: ${formatBytes(byteLength(input))}`);
+  if (hasUnsafeIntegers(input)) lines.push(UNSAFE_INTEGER_WARNING);
+
+  return { ok: true, output: lines.join("\n"), message: "Valid JSON." };
+}
+
+export function minifyJson(input: string): ToolResult {
+  const parsed = parseJson(input);
+  if (!parsed.ok) return parsed;
+  const output = JSON.stringify(parsed.value);
+  const before = byteLength(input);
+  const after = byteLength(output);
+  const change = before ? Math.round((1 - after / before) * 100) : 0;
+  const message = `Minified from ${formatBytes(before)} to ${formatBytes(after)} (${Math.abs(change)}% ${change >= 0 ? "smaller" : "larger"}).`;
+  return { ok: true, output, message: withPrecisionWarning(message, input) };
 }

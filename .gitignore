@@ -7,6 +7,11 @@
 *.p12
 *.jks
 
+# Dependencies and build output (any folder)
+node_modules/
+.next/
+target/
+
 # OS / editors
 .DS_Store
 Thumbs.db

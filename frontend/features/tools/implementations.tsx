@@ -10,4 +10,9 @@ import dynamic from "next/dynamic";
  */
 export const TOOL_IMPLEMENTATIONS: Readonly<Record<string, ComponentType>> = {
   "json-formatter": dynamic(() => import("./json/json-formatter-tool")),
+  "json-validator": dynamic(() => import("./json/json-validator-tool")),
+  "json-minifier": dynamic(() => import("./json/json-minifier-tool")),
+  "json-to-csv": dynamic(() => import("./json/json-to-csv-tool")),
+  "csv-to-json": dynamic(() => import("./json/csv-to-json-tool")),
+  "yaml-json": dynamic(() => import("./json/yaml-json-tool")),
 };
