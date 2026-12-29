@@ -10,6 +10,15 @@ export const IMPLEMENTED_TOOL_IDS: readonly string[] = [
   "json-to-csv",
   "csv-to-json",
   "yaml-json",
+  "xml-formatter",
+  "base64",
+  "url-encoder",
+  "jwt-inspector",
+  "hash-generator",
+  "uuid",
+  "regex-tester",
+  "timestamp",
+  "diff",
 ];
 
 export function isImplemented(id: string): boolean {

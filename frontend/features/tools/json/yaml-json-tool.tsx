@@ -68,7 +68,7 @@ export default function YamlJsonTool() {
           onChange={(direction) => setOptions({ ...options, direction })}
         />
       )}
-      swap={(o) => ({ direction: isYamlInput(o) ? "json-to-yaml" : "yaml-to-json" })}
+      swap={(o): YamlJsonOptions => ({ direction: isYamlInput(o) ? "json-to-yaml" : "yaml-to-json" })}
       transform={convertYamlJson}
       download={(o) =>
         isYamlInput(o)

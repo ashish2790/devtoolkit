@@ -3,26 +3,25 @@
 import * as React from "react";
 import { ArrowLeftRight, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
 import { Field } from "@/components/ui/field";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { CopyButton, DownloadButton } from "./actions";
+import { ConfirmResetDialog, RESET_CONFIRM_THRESHOLD } from "./confirm-reset-dialog";
 import { toolControlClasses } from "./tool-options";
 import type { ToolExample, ToolResult } from "./types";
 
+export { RESET_CONFIRM_THRESHOLD };
+
 /** Default input cap. Tools can lower or raise it. */
 export const DEFAULT_MAX_INPUT_LENGTH = 1_000_000;
-/** Ask before clearing more than this many characters. */
-export const RESET_CONFIRM_THRESHOLD = 500;
+
+/** Props for an extra toolbar control, e.g. a "Current time" button. */
+export type ToolbarExtraProps<O> = {
+  options: O;
+  /** Replaces the input (optionally changing options) and runs the tool. */
+  load: (input: string, options?: Partial<O>) => void;
+};
 
 /** A value, or a function of the current options (e.g. labels that follow a direction toggle). */
 type ByOptions<O, T> = T | ((options: O) => T);
@@ -53,7 +52,9 @@ export type TextTransformToolProps<O> = {
   /** Primary action, e.g. "Format". */
   actionLabel: string;
   inputPlaceholder?: ByOptions<O, string>;
-  examples?: readonly ToolExample[];
+  /** Extra guidance under the input, shown before the keyboard hint. */
+  inputDescription?: string;
+  examples?: readonly ToolExample<O>[];
   defaultOptions: O;
   renderOptions?: (options: O, setOptions: (next: O) => void) => React.ReactNode;
   /** Runs locally. Return a Promise only for genuinely asynchronous work. */
@@ -61,6 +62,8 @@ export type TextTransformToolProps<O> = {
   download?: ByOptions<O, { filename: string; mimeType: string } | undefined>;
   /** Two-way converters: moves output into input and flips the options. */
   swap?: (options: O) => O;
+  /** Extra toolbar control rendered after the options. */
+  toolbarExtra?: React.ComponentType<ToolbarExtraProps<O>>;
   maxInputLength?: number;
 };
 
@@ -73,12 +76,14 @@ export function TextTransformTool<O>({
   outputLabel,
   actionLabel,
   inputPlaceholder,
+  inputDescription,
   examples = [],
   defaultOptions,
   renderOptions,
   transform,
   download: downloadProp,
   swap,
+  toolbarExtra: ToolbarExtra,
   maxInputLength = DEFAULT_MAX_INPUT_LENGTH,
 }: TextTransformToolProps<O>) {
   const outputId = React.useId();
@@ -148,6 +153,13 @@ export function TextTransformTool<O>({
     if (output || error) void run(input, next);
   }
 
+  function load(value: string, partial?: Partial<O>) {
+    const next = partial ? { ...options, ...partial } : options;
+    setOptions(next);
+    setInput(value);
+    void run(value, next);
+  }
+
   function swapDirection() {
     if (!swap || !output) return;
     const next = swap(options);
@@ -195,10 +207,7 @@ export function TextTransformTool<O>({
               value=""
               onChange={(e) => {
                 const example = examples.find((x) => x.id === e.target.value);
-                if (example) {
-                  setInput(example.input);
-                  void run(example.input);
-                }
+                if (example) load(example.input, example.options);
               }}
               className={toolControlClasses}
             >
@@ -214,6 +223,7 @@ export function TextTransformTool<O>({
         {renderOptions && (
           <ToolOptionsSlot render={renderOptions} options={options} onChange={updateOptions} />
         )}
+        {ToolbarExtra && <ToolbarExtra options={options} load={load} />}
         {swap && (
           <Button variant="outline" size="sm" onClick={swapDirection} disabled={!output}>
             <ArrowLeftRight aria-hidden="true" /> Swap
@@ -233,7 +243,7 @@ export function TextTransformTool<O>({
       <div className="grid gap-4 lg:grid-cols-2">
         <Field
           label={resolveByOptions(inputLabel, options)}
-          description="Press Ctrl+Enter to run."
+          description={inputDescription ? `${inputDescription} Press Ctrl+Enter to run.` : "Press Ctrl+Enter to run."}
           error={error}
           className="content-start"
         >
@@ -282,39 +292,21 @@ export function TextTransformTool<O>({
         </div>
       </div>
 
-      <Dialog open={confirmOpen} onOpenChange={setConfirmOpen}>
-        <DialogContent
-          onCloseAutoFocus={(e) => {
-            if (focusInputAfterDialog.current) {
-              e.preventDefault();
-              focusInputAfterDialog.current = false;
-              inputRef.current?.focus();
-            }
-          }}
-        >
-          <DialogHeader>
-            <DialogTitle>Clear input and output?</DialogTitle>
-            <DialogDescription>
-              The content you pasted will be removed from this page. This cannot be undone.
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <DialogClose asChild>
-              <Button variant="outline">Cancel</Button>
-            </DialogClose>
-            <Button
-              variant="destructive"
-              onClick={() => {
-                clear();
-                focusInputAfterDialog.current = true;
-                setConfirmOpen(false);
-              }}
-            >
-              Clear
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <ConfirmResetDialog
+        open={confirmOpen}
+        onOpenChange={setConfirmOpen}
+        onConfirm={() => {
+          clear();
+          focusInputAfterDialog.current = true;
+        }}
+        onCloseAutoFocus={(e) => {
+          if (focusInputAfterDialog.current) {
+            e.preventDefault();
+            focusInputAfterDialog.current = false;
+            inputRef.current?.focus();
+          }
+        }}
+      />
     </div>
   );
 }

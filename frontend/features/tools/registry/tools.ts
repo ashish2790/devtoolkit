@@ -122,8 +122,9 @@ export const TOOLS: readonly ToolMeta[] = [
     slug: "uuid-generator",
     name: "UUID Generator",
     category: "text",
-    description: "Generate random version 4 UUIDs one at a time or in bulk, in upper or lower case.",
-    keywords: ["uuid", "guid", "generate", "random", "identifier"],
+    description:
+      "Generate random v4 or time-ordered v7 UUIDs in bulk, with optional uppercase and no-hyphen formats.",
+    keywords: ["uuid", "guid", "generate", "random", "identifier", "v7"],
     access: "free",
     execution: "browser",
     featured: true,
@@ -157,7 +158,7 @@ export const TOOLS: readonly ToolMeta[] = [
     name: "Unix Timestamp Converter",
     category: "date-time",
     description:
-      "Convert Unix timestamps in seconds or milliseconds to readable dates in UTC and your local time zone.",
+      "Convert Unix timestamps in seconds or milliseconds to dates in UTC and your time zone, and dates back to timestamps.",
     keywords: ["unix", "timestamp", "epoch", "date", "time", "convert"],
     access: "free",
     execution: "browser",

@@ -15,4 +15,13 @@ export const TOOL_IMPLEMENTATIONS: Readonly<Record<string, ComponentType>> = {
   "json-to-csv": dynamic(() => import("./json/json-to-csv-tool")),
   "csv-to-json": dynamic(() => import("./json/csv-to-json-tool")),
   "yaml-json": dynamic(() => import("./json/yaml-json-tool")),
+  "xml-formatter": dynamic(() => import("./text/xml-formatter-tool")),
+  base64: dynamic(() => import("./encoding/base64-tool")),
+  "url-encoder": dynamic(() => import("./encoding/url-tool")),
+  "jwt-inspector": dynamic(() => import("./security/jwt-tool")),
+  "hash-generator": dynamic(() => import("./security/hash-tool")),
+  uuid: dynamic(() => import("./text/uuid-generator-tool")),
+  "regex-tester": dynamic(() => import("./text/regex-tester-tool")),
+  timestamp: dynamic(() => import("./date/timestamp-tool")),
+  diff: dynamic(() => import("./text/text-diff-tool")),
 };

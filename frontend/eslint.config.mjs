@@ -12,6 +12,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Generated output in any nested folder (e.g. a stray build) is never linted.
+    "**/.next/**",
+    "coverage/**",
   ]),
 ]);
 

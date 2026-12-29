@@ -12,17 +12,7 @@ describe("tool implementations", () => {
     for (const id of IMPLEMENTED_TOOL_IDS) expect(getToolById(id)).toBeDefined();
   });
 
-  it("track the tools still to build (Task 5 must empty this list)", () => {
-    expect(TOOLS.filter((t) => !isImplemented(t.id)).map((t) => t.id)).toEqual([
-      "xml-formatter",
-      "base64",
-      "url-encoder",
-      "jwt-inspector",
-      "uuid",
-      "hash-generator",
-      "regex-tester",
-      "timestamp",
-      "diff",
-    ]);
+  it("exist for every registered tool", () => {
+    expect(TOOLS.filter((t) => !isImplemented(t.id)).map((t) => t.id)).toEqual([]);
   });
 });
