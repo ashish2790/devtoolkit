@@ -30,6 +30,8 @@ const PHASE_1_IDS = [
   "diff",
 ];
 
+const PHASE_2_IDS_SO_FAR = ["java-formatter", "java-to-json", "lombok", "stacktrace"];
+
 const duplicates = (values: string[]) => values.filter((v, i) => values.indexOf(v) !== i);
 
 describe("tool registry", () => {
@@ -39,8 +41,8 @@ describe("tool registry", () => {
     expect(duplicates(TOOLS.map((t) => t.name))).toEqual([]);
   });
 
-  it("contains exactly the Phase 1 catalog tools", () => {
-    expect(TOOLS.map((t) => t.id).sort()).toEqual([...PHASE_1_IDS].sort());
+  it("contains exactly the catalog tools built so far", () => {
+    expect(TOOLS.map((t) => t.id).sort()).toEqual([...PHASE_1_IDS, ...PHASE_2_IDS_SO_FAR].sort());
   });
 
   it.each(TOOLS.map((t): [string, ToolMeta] => [t.id, t]))("%s has complete, valid metadata", (_id, tool) => {
@@ -59,7 +61,7 @@ describe("tool registry", () => {
     for (const k of tool.keywords) expect(k).toBe(k.toLowerCase().trim());
   });
 
-  it("marks Phase 1 tools as free and browser-only", () => {
+  it("marks Phase 1 and 2 tools as free and browser-only", () => {
     for (const tool of TOOLS) {
       expect(tool.access).toBe("free");
       expect(tool.execution).toBe("browser");

@@ -1,6 +1,6 @@
 import type { ToolMeta } from "./types";
 
-/** Phase 1 tools from 03-tool-catalog.md. IDs match the catalog; slugs are the public URLs. */
+/** Tools from 03-tool-catalog.md. IDs match the catalog; slugs are the public URLs. */
 export const TOOLS: readonly ToolMeta[] = [
   {
     id: "json-formatter",
@@ -160,6 +160,50 @@ export const TOOLS: readonly ToolMeta[] = [
     description:
       "Convert Unix timestamps in seconds or milliseconds to dates in UTC and your time zone, and dates back to timestamps.",
     keywords: ["unix", "timestamp", "epoch", "date", "time", "convert"],
+    access: "free",
+    execution: "browser",
+  },
+  {
+    id: "java-formatter",
+    slug: "java-formatter",
+    name: "Java Code Formatter",
+    category: "java",
+    description:
+      "Format Java source with Prettier's Java plugin: consistent indentation, wrapping and spacing, processed in your browser.",
+    keywords: ["java", "format", "beautify", "prettier", "indent", "code style"],
+    access: "free",
+    execution: "browser",
+  },
+  {
+    id: "java-to-json",
+    slug: "java-pojo-to-json",
+    name: "Java POJO to JSON",
+    category: "java",
+    description:
+      "Generate an example JSON payload from Java classes and records, following Jackson annotations like @JsonProperty.",
+    keywords: ["java", "pojo", "json", "jackson", "dto", "record"],
+    access: "free",
+    execution: "browser",
+  },
+  {
+    id: "lombok",
+    slug: "lombok-annotation-generator",
+    name: "Lombok Annotation Generator",
+    category: "java",
+    description:
+      "Turn a verbose Java class into a Lombok class with @Data, @Value, @Builder or entity-safe annotations, plus a quick reference.",
+    keywords: ["lombok", "java", "data", "builder", "boilerplate", "getter"],
+    access: "free",
+    execution: "browser",
+  },
+  {
+    id: "stacktrace",
+    slug: "java-stacktrace-analyzer",
+    name: "Java Stack Trace Analyzer",
+    category: "java",
+    description:
+      "Find the root cause in a Java or Spring Boot stack trace, the first frame in your code, and hints for common exceptions.",
+    keywords: ["stack trace", "exception", "java", "spring", "caused by", "error"],
     access: "free",
     execution: "browser",
   },

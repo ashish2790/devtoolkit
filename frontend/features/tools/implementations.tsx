@@ -24,4 +24,8 @@ export const TOOL_IMPLEMENTATIONS: Readonly<Record<string, ComponentType>> = {
   "regex-tester": dynamic(() => import("./text/regex-tester-tool")),
   timestamp: dynamic(() => import("./date/timestamp-tool")),
   diff: dynamic(() => import("./text/text-diff-tool")),
+  "java-formatter": dynamic(() => import("./java/java-formatter-tool")),
+  "java-to-json": dynamic(() => import("./java/pojo-json-tool")),
+  lombok: dynamic(() => import("./java/lombok-tool")),
+  stacktrace: dynamic(() => import("./java/stacktrace-tool")),
 };

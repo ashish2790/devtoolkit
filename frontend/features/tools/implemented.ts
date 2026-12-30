@@ -19,6 +19,10 @@ export const IMPLEMENTED_TOOL_IDS: readonly string[] = [
   "regex-tester",
   "timestamp",
   "diff",
+  "java-formatter",
+  "java-to-json",
+  "lombok",
+  "stacktrace",
 ];
 
 export function isImplemented(id: string): boolean {

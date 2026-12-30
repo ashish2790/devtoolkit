@@ -60,4 +60,35 @@ export function CheckboxOption({
   );
 }
 
+export function TextOption({
+  label,
+  value,
+  placeholder,
+  onChange,
+}: {
+  label: string;
+  value: string;
+  placeholder?: string;
+  onChange: (value: string) => void;
+}) {
+  const id = React.useId();
+  return (
+    <div className="flex items-center gap-2 text-sm">
+      <label htmlFor={id} className="font-medium">
+        {label}
+      </label>
+      <input
+        id={id}
+        value={value}
+        placeholder={placeholder}
+        onChange={(e) => onChange(e.target.value)}
+        spellCheck={false}
+        autoComplete="off"
+        autoCapitalize="off"
+        className={`${controlClasses} w-48 font-mono placeholder:text-muted-foreground`}
+      />
+    </div>
+  );
+}
+
 export { controlClasses as toolControlClasses };
