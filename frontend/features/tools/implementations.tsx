@@ -36,4 +36,9 @@ export const TOOL_IMPLEMENTATIONS: Readonly<Record<string, ComponentType>> = {
   "sql-formatter": dynamic(() => import("./sql/sql-formatter-tool")),
   "sql-insert": dynamic(() => import("./sql/sql-insert-tool")),
   "sql-explain": dynamic(() => import("./sql/sql-checklist-tool")),
+  "curl-builder": dynamic(() => import("./api/curl-builder-tool")),
+  "header-parser": dynamic(() => import("./api/header-analyzer-tool")),
+  "openapi-viewer": dynamic(() => import("./api/openapi-viewer-tool")),
+  "log-parser": dynamic(() => import("./microservices/log-parser-tool")),
+  "correlation-id": dynamic(() => import("./microservices/correlation-id-tool")),
 };

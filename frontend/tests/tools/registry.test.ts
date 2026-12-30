@@ -42,7 +42,16 @@ const PHASE_2_IDS = [
   "http-status",
 ];
 
-const PHASE_3_IDS_SO_FAR = ["sql-formatter", "sql-insert", "sql-explain"];
+const PHASE_3_IDS = [
+  "sql-formatter",
+  "sql-insert",
+  "sql-explain",
+  "curl-builder",
+  "header-parser",
+  "openapi-viewer",
+  "log-parser",
+  "correlation-id",
+];
 
 const duplicates = (values: string[]) => values.filter((v, i) => values.indexOf(v) !== i);
 
@@ -54,7 +63,7 @@ describe("tool registry", () => {
   });
 
   it("contains exactly the catalog tools built so far", () => {
-    expect(TOOLS.map((t) => t.id).sort()).toEqual([...PHASE_1_IDS, ...PHASE_2_IDS, ...PHASE_3_IDS_SO_FAR].sort());
+    expect(TOOLS.map((t) => t.id).sort()).toEqual([...PHASE_1_IDS, ...PHASE_2_IDS, ...PHASE_3_IDS].sort());
   });
 
   it.each(TOOLS.map((t): [string, ToolMeta] => [t.id, t]))("%s has complete, valid metadata", (_id, tool) => {

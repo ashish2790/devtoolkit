@@ -31,6 +31,11 @@ export const IMPLEMENTED_TOOL_IDS: readonly string[] = [
   "sql-formatter",
   "sql-insert",
   "sql-explain",
+  "curl-builder",
+  "header-parser",
+  "openapi-viewer",
+  "log-parser",
+  "correlation-id",
 ];
 
 export function isImplemented(id: string): boolean {

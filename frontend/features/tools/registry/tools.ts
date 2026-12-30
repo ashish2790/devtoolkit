@@ -296,6 +296,61 @@ export const TOOLS: readonly ToolMeta[] = [
     execution: "browser",
   },
   {
+    id: "curl-builder",
+    slug: "curl-command-builder",
+    name: "cURL Command Builder",
+    category: "api",
+    description:
+      "Build curl commands for bash, PowerShell or cmd, plus Java HttpClient and Spring RestClient code. Requests are never sent.",
+    keywords: ["curl", "http request", "rest client", "httpclient", "restclient", "api testing"],
+    access: "free",
+    execution: "browser",
+  },
+  {
+    id: "header-parser",
+    slug: "http-header-analyzer",
+    name: "HTTP Header Analyzer",
+    category: "api",
+    description:
+      "Check HTTP response headers for missing security headers, unsafe cookies, caching and CORS mistakes, with secrets redacted.",
+    keywords: ["http headers", "security headers", "cors", "cookies", "hsts", "csp"],
+    access: "free",
+    execution: "browser",
+  },
+  {
+    id: "openapi-viewer",
+    slug: "openapi-viewer",
+    name: "OpenAPI Viewer",
+    category: "api",
+    description:
+      "List the endpoints, parameters, request bodies and responses of an OpenAPI 3 or Swagger 2.0 document in JSON or YAML.",
+    keywords: ["openapi", "swagger", "api docs", "endpoints", "yaml", "rest api"],
+    access: "free",
+    execution: "browser",
+  },
+  {
+    id: "log-parser",
+    slug: "structured-log-parser",
+    name: "Structured Log Parser",
+    category: "microservices",
+    description:
+      "Parse JSON, logfmt and Spring Boot logs into a readable table, filter by level or trace ID, and keep stack traces together.",
+    keywords: ["logs", "json logs", "logfmt", "spring boot logs", "trace id", "logback"],
+    access: "free",
+    execution: "browser",
+  },
+  {
+    id: "correlation-id",
+    slug: "correlation-id-generator",
+    name: "Correlation ID Generator",
+    category: "microservices",
+    description:
+      "Generate W3C traceparent, Zipkin b3 and UUID correlation IDs for tracing requests across services, and validate traceparent.",
+    keywords: ["correlation id", "traceparent", "trace id", "b3", "distributed tracing", "request id"],
+    access: "free",
+    execution: "browser",
+  },
+  {
     id: "diff",
     slug: "text-diff",
     name: "Text Diff",
