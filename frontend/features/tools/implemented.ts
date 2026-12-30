@@ -23,6 +23,14 @@ export const IMPLEMENTED_TOOL_IDS: readonly string[] = [
   "java-to-json",
   "lombok",
   "stacktrace",
+  "spring-properties",
+  "cron",
+  "maven",
+  "gradle",
+  "http-status",
+  "sql-formatter",
+  "sql-insert",
+  "sql-explain",
 ];
 
 export function isImplemented(id: string): boolean {

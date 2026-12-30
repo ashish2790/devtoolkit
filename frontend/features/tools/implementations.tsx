@@ -28,4 +28,12 @@ export const TOOL_IMPLEMENTATIONS: Readonly<Record<string, ComponentType>> = {
   "java-to-json": dynamic(() => import("./java/pojo-json-tool")),
   lombok: dynamic(() => import("./java/lombok-tool")),
   stacktrace: dynamic(() => import("./java/stacktrace-tool")),
+  "spring-properties": dynamic(() => import("./spring/spring-config-tool")),
+  cron: dynamic(() => import("./spring/cron-tool")),
+  maven: dynamic(() => import("./java/maven-tool")),
+  gradle: dynamic(() => import("./java/gradle-tool")),
+  "http-status": dynamic(() => import("./api/http-status-tool")),
+  "sql-formatter": dynamic(() => import("./sql/sql-formatter-tool")),
+  "sql-insert": dynamic(() => import("./sql/sql-insert-tool")),
+  "sql-explain": dynamic(() => import("./sql/sql-checklist-tool")),
 };
