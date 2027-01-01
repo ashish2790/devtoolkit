@@ -3,7 +3,7 @@ export const SITE_NAME = "DevToolkit";
 const DEV_FALLBACK = "http://localhost:3000";
 
 /**
- * Public origin used for canonical URLs, the sitemap and structured data.
+ * Public origin used for canonical URLs, the sitemap and robots.txt.
  * Set NEXT_PUBLIC_SITE_URL (no trailing slash) for every deployed build; Task 14 chooses the domain.
  */
 export function siteUrl(): string {

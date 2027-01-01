@@ -4,6 +4,7 @@ import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { ThemeSync } from "@/components/theme/theme-sync";
 import { Toaster } from "@/components/ui/sonner";
+import { SITE_NAME, siteUrl } from "@/lib/site";
 import { themeInitScript } from "@/lib/theme";
 import "./globals.css";
 
@@ -17,13 +18,23 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const SITE_DESCRIPTION =
+  "Fast, browser-first developer tools for JSON, APIs, Java, Spring Boot, SQL and microservices.";
+
 export const metadata: Metadata = {
+  // Resolves relative canonical and Open Graph URLs. See lib/site.ts.
+  metadataBase: new URL(siteUrl()),
   title: {
     default: "DevToolkit: developer utilities",
-    template: "%s | DevToolkit",
+    template: `%s | ${SITE_NAME}`,
   },
-  description:
-    "Fast, browser-first developer tools for JSON, APIs, Java, Spring Boot, SQL and microservices.",
+  description: SITE_DESCRIPTION,
+  openGraph: {
+    type: "website",
+    siteName: SITE_NAME,
+    locale: "en_US",
+  },
+  twitter: { card: "summary" },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

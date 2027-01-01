@@ -5,6 +5,7 @@ import { Breadcrumbs } from "@/components/tool-shell/breadcrumbs";
 import { PrivacyNote } from "@/components/tool-shell/privacy-note";
 import { ToolWorkspace } from "@/features/tools/components/tool-workspace";
 import { isImplemented } from "@/features/tools/implemented";
+import { pageMetadata } from "@/lib/seo";
 import {
   TOOLS,
   getCategory,
@@ -21,12 +22,12 @@ export async function generateMetadata({ params }: PageProps<"/tools/[slug]">): 
   const { slug } = await params;
   const tool = getToolBySlug(slug);
   if (!tool) return {};
-  return {
+  return pageMetadata({
     title: tool.name,
     description: tool.description,
-    // Pages without a working tool stay out of search until they are useful.
-    robots: isImplemented(tool.id) ? undefined : { index: false, follow: true },
-  };
+    path: toolHref(tool),
+    index: isImplemented(tool.id),
+  });
 }
 
 export default async function ToolPage({ params }: PageProps<"/tools/[slug]">) {

@@ -1,4 +1,15 @@
+import type { Metadata } from "next";
 import { HomeExplorer } from "@/features/tools/components/home-explorer";
+import { pageMetadata } from "@/lib/seo";
+
+// The canonical "/" keeps search and category filters from creating separate indexable URLs.
+export const metadata: Metadata = pageMetadata({
+  title: "DevToolkit: developer tools that run in your browser",
+  absoluteTitle: true,
+  description:
+    "Free developer tools for JSON, YAML, Base64, JWT, regex, Java, Spring Boot, SQL and microservices. Free tools process your data locally in the browser.",
+  path: "/",
+});
 
 export default function Home() {
   return (
