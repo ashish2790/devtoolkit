@@ -7,6 +7,8 @@ import { ToolFaqs, ToolGuide } from "@/features/tools/components/tool-guide";
 import { ToolWorkspace } from "@/features/tools/components/tool-workspace";
 import { getToolContent } from "@/features/tools/seo";
 import { isImplemented } from "@/features/tools/implemented";
+import { JsonLd } from "@/components/seo/json-ld";
+import { breadcrumbJsonLd, webApplicationJsonLd } from "@/lib/json-ld";
 import { pageMetadata } from "@/lib/seo";
 import {
   TOOLS,
@@ -41,17 +43,25 @@ export default async function ToolPage({ params }: PageProps<"/tools/[slug]">) {
   const category = getCategory(tool.category);
   const related = getRelatedTools(tool);
   const content = getToolContent(tool.id);
+  // One list feeds both the visible breadcrumbs and the structured data, so they always match.
+  const crumbs = [
+    { name: "Home", path: "/" },
+    { name: tool.name, path: toolHref(tool) },
+  ];
 
   return (
     <div className="mx-auto grid max-w-6xl gap-8 px-4 py-8 sm:px-6 sm:py-10">
+      <JsonLd data={breadcrumbJsonLd(crumbs)} />
+      <JsonLd
+        data={webApplicationJsonLd({
+          name: tool.name,
+          description: tool.description,
+          path: toolHref(tool),
+          free: tool.access === "free",
+        })}
+      />
       <div className="grid gap-3">
-        <Breadcrumbs
-          items={[
-            { label: "Home", href: "/" },
-            { label: "All tools", href: "/#all-tools" },
-            { label: tool.name },
-          ]}
-        />
+        <Breadcrumbs items={crumbs.map((c) => ({ label: c.name, href: c.path }))} />
         <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{tool.name}</h1>
         <p className="max-w-3xl text-lg text-muted-foreground">{tool.description}</p>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
