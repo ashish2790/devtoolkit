@@ -3,7 +3,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Breadcrumbs } from "@/components/tool-shell/breadcrumbs";
 import { PrivacyNote } from "@/components/tool-shell/privacy-note";
+import { ToolFaqs, ToolGuide } from "@/features/tools/components/tool-guide";
 import { ToolWorkspace } from "@/features/tools/components/tool-workspace";
+import { getToolContent } from "@/features/tools/seo";
 import { isImplemented } from "@/features/tools/implemented";
 import { pageMetadata } from "@/lib/seo";
 import {
@@ -23,7 +25,8 @@ export async function generateMetadata({ params }: PageProps<"/tools/[slug]">): 
   const tool = getToolBySlug(slug);
   if (!tool) return {};
   return pageMetadata({
-    title: tool.name,
+    // The search title targets the query; the visible H1 stays the short tool name.
+    title: getToolContent(tool.id)?.seoTitle ?? tool.name,
     description: tool.description,
     path: toolHref(tool),
     index: isImplemented(tool.id),
@@ -37,6 +40,7 @@ export default async function ToolPage({ params }: PageProps<"/tools/[slug]">) {
 
   const category = getCategory(tool.category);
   const related = getRelatedTools(tool);
+  const content = getToolContent(tool.id);
 
   return (
     <div className="mx-auto grid max-w-6xl gap-8 px-4 py-8 sm:px-6 sm:py-10">
@@ -60,6 +64,8 @@ export default async function ToolPage({ params }: PageProps<"/tools/[slug]">) {
 
       <ToolWorkspace toolId={tool.id} />
 
+      {content && <ToolGuide name={tool.name} execution={tool.execution} content={content} />}
+
       {related.length > 0 && (
         <section aria-labelledby="related-heading" className="grid gap-4">
           <h2 id="related-heading" className="text-xl font-semibold tracking-tight">
@@ -80,6 +86,8 @@ export default async function ToolPage({ params }: PageProps<"/tools/[slug]">) {
           </ul>
         </section>
       )}
+
+      {content && <ToolFaqs faqs={content.faqs} />}
     </div>
   );
 }
