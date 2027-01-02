@@ -12,6 +12,9 @@ node_modules/
 .next/
 target/
 
+# Local embedded PostgreSQL data (backend: mvnw spring-boot:test-run)
+.dev-data/
+
 # OS / editors
 .DS_Store
 Thumbs.db

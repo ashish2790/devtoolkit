@@ -60,8 +60,10 @@ npm run dev        # also: npm run lint, npm run typecheck, npm test, npm run bu
 Backend (Spring Boot 3.5, http://localhost:8080):
 ```bash
 cd backend
-./mvnw test             # Windows: mvnw.cmd test
-./mvnw spring-boot:run  # health check: GET /actuator/health
+./mvnw test                # Windows: mvnw.cmd test. Uses embedded PostgreSQL, no Docker needed.
+./mvnw spring-boot:test-run # local run with a persistent embedded database in backend/.dev-data
+./mvnw spring-boot:run      # needs DB_URL, DB_USERNAME and DB_PASSWORD for a real PostgreSQL
+# health check: GET /actuator/health. See docs/adr/0001-embedded-postgres.md.
 ```
 
 Configuration: copy `.env.example` (backend) and `frontend/.env.example` to `.env` files, which git ignores. Only `NEXT_PUBLIC_*` values reach the browser, so never put secrets there.

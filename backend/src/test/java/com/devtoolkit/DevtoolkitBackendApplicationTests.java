@@ -6,12 +6,11 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.web.servlet.MockMvc;
 
-@SpringBootTest
-@AutoConfigureMockMvc
+import com.devtoolkit.support.IntegrationTest;
+
+@IntegrationTest
 class DevtoolkitBackendApplicationTests {
 
 	@Autowired
@@ -25,7 +24,9 @@ class DevtoolkitBackendApplicationTests {
 	void healthEndpointIsPublicAndReportsUp() throws Exception {
 		mockMvc.perform(get("/actuator/health"))
 			.andExpect(status().isOk())
-			.andExpect(jsonPath("$.status").value("UP"));
+			.andExpect(jsonPath("$.status").value("UP"))
+			// show-details: never, so the database and disk checks are not revealed.
+			.andExpect(jsonPath("$.components").doesNotExist());
 	}
 
 	@Test

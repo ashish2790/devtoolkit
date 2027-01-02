@@ -2,11 +2,49 @@ spring:
   application:
     name: devtoolkit-backend
   autoconfigure:
-    # No default in-memory user with a generated password; real auth arrives in Task 9.
+    # No default in-memory user with a generated password; accounts live in the users table.
     exclude: org.springframework.boot.autoconfigure.security.servlet.UserDetailsServiceAutoConfiguration
+
+  # Set DB_URL, DB_USERNAME and DB_PASSWORD in the environment (see .env.example).
+  # There is no default database: without DB_URL the application fails at startup instead of
+  # silently using an unexpected one. Tests and `mvnw spring-boot:test-run` use embedded PostgreSQL.
+  datasource:
+    url: ${DB_URL:}
+    username: ${DB_USERNAME:}
+    password: ${DB_PASSWORD:}
+
+  flyway:
+    locations: classpath:db/migration
+    # Never wipe a database by accident, whatever profile is active.
+    clean-disabled: true
+
+  jpa:
+    # Flyway owns the schema; Hibernate only checks that entities match it.
+    hibernate:
+      ddl-auto: validate
+    # Keep database access inside the service layer, not lazy-loaded while rendering responses.
+    open-in-view: false
+
+  session:
+    # Sessions are stored in PostgreSQL. Tables come from Flyway migration V2, not auto-initialization.
+    jdbc:
+      initialize-schema: never
+      cleanup-cron: "0 */15 * * * *"
+    timeout: 30m
 
 server:
   port: ${SERVER_PORT:8080}
+  servlet:
+    session:
+      cookie:
+        name: DTK_SESSION
+        # JavaScript cannot read the cookie, so an XSS bug cannot steal the session.
+        http-only: true
+        # Sent over HTTPS only. Browsers treat http://localhost as secure, so local development still works.
+        secure: true
+        # Not sent on cross-site POSTs; CSRF tokens protect the rest.
+        same-site: lax
+        path: /
   error:
     include-message: never
     include-stacktrace: never
